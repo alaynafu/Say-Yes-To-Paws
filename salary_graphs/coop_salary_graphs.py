@@ -21,7 +21,7 @@ import sys
 import matplotlib.pyplot as plt
 import pandas as pd
 
-# The repo root (one folder up from salary_graphs/) holds data/ and raw_data_files/
+# The repo root (one folder up from salary_graphs/) holds data/ and College_Scorecard_Raw_Data_11022026/
 REPO_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.append(REPO_ROOT)   # so Python can find the data/ folder from here
 
@@ -32,7 +32,7 @@ from data.top50csprograms import top_50_cs_programs as CS
 from data.top50businessprograms import top_50_business_schools as BUSINESS
 
 # The raw College Scorecard files (4+ GB, kept out of git by .gitignore)
-DATA_DIR = os.path.join(REPO_ROOT, "raw_data_files")
+DATA_DIR = os.path.join(REPO_ROOT, "College_Scorecard_Raw_Data_11022026")
 
 # The Scorecard uses these strings to mean "no data"
 NA_VALUES = ["NULL", "PrivacySuppressed", "PS", "NA"]
@@ -275,6 +275,29 @@ def earnings_by_major(coop_ids, cs_ids, biz_ids):
     return pd.DataFrame(rows)
 
 
+def entry_label(year):
+    """
+    MERGED file year -> the two classes that STARTED college, e.g. 2014 -> '2003-04 &\n2004-05'.
+
+    Per the Scorecard's Institution_Cohort_Map, MN_EARN_WNE_P10 in MERGED file Y is
+    for students who entered in Y - 11 and Y - 10, with pay measured in Y and Y + 1.
+    """
+    start = year - 11
+    return f"{start}-{str(start + 1)[2:]} &\n{start + 1}-{str(start + 2)[2:]}"
+
+
+def grad_label(cohort):
+    """
+    Field of Study file name -> the two classes that GRADUATED, e.g. '2122_2223' -> '2016-17 &\n2017-18'.
+
+    Per the Scorecard's FieldOfStudy_Cohort_Map, a file starting in year Y reports
+    earnings YEARS_OUT years after graduating for classes that graduated starting in
+    Y - YEARS_OUT (pay measured in Y + 1 and Y + 2).
+    """
+    start = 2000 + int(cohort[:2]) - YEARS_OUT
+    return f"{start}-{str(start + 1)[2:]} &\n{start + 1}-{str(start + 2)[2:]}"
+
+
 def plot_lines(ax, df, x, coop_names, benchmarks):
     """Solid lines for co-op schools, dashed black/gray lines for the benchmarks."""
     for name in coop_names:
@@ -302,9 +325,10 @@ def main():
     print(by_year.round(0).to_string(index=False))
 
     fig, ax = plt.subplots(figsize=(12, 6))
-    plot_lines(ax, by_year, "YEAR", coop_names, ["Top 20 overall", "Top 50 overall", "All colleges"])
+    by_year["ENTERED"] = [entry_label(y) for y in by_year["YEAR"]]
+    plot_lines(ax, by_year, "ENTERED", coop_names, ["Top 20 overall", "Top 50 overall", "All colleges"])
     ax.set_title("Mean earnings 10 years after entry: top 5 co-op schools vs. top-ranked schools")
-    ax.set_xlabel("Data year (start of academic year in file name)")
+    ax.set_xlabel("Classes that started college (pay measured 10 years later)")
     ax.set_ylabel("Mean earnings ($)")
     ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1, 1))   # outside the plot
     fig.tight_layout()
@@ -312,13 +336,14 @@ def main():
     # ---- 3. CS and business, by major ----
     by_major = earnings_by_major(coop_ids, cs_ids, biz_ids)
     print(by_major.round(0).to_string(index=False))
+    by_major["GRADUATED"] = [grad_label(c) for c in by_major["COHORT"]]
 
     fig, axes = plt.subplots(1, len(MAJORS), figsize=(15, 6), sharey=True)
     for ax, major in zip(axes, MAJORS):
-        plot_lines(ax, by_major[by_major["MAJOR"] == major], "COHORT", coop_names,
+        plot_lines(ax, by_major[by_major["MAJOR"] == major], "GRADUATED", coop_names,
                    ["Top 20 in major", "Top 50 in major", "All colleges"])
         ax.set_title(f"{major} bachelor's")
-        ax.set_xlabel("Graduating classes (file name)")
+        ax.set_xlabel("Graduating classes")
     axes[0].set_ylabel(f"Median earnings {YEARS_OUT} yrs after graduating ($)")
     axes[-1].legend(fontsize=8, loc="upper left", bbox_to_anchor=(1, 1))   # outside the plot
     fig.suptitle(f"Top 5 co-op schools: earnings {YEARS_OUT} years after graduating, by major\n"
