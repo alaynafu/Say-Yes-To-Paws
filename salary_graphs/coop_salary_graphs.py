@@ -34,6 +34,20 @@ from data.top50businessprograms import top_50_business_schools as BUSINESS
 # The raw College Scorecard files (4+ GB, kept out of git by .gitignore)
 DATA_DIR = os.path.join(REPO_ROOT, "College_Scorecard_Raw_Data_11022026")
 
+
+# Every graph is also saved here as a PNG each time the script runs
+GRAPHS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graphs")
+
+
+def save_graphs(prefix, names):
+    """Save every open figure as graphs/<prefix>_<name>.png, in the order the figures were made."""
+    os.makedirs(GRAPHS_DIR, exist_ok=True)
+    for num, name in zip(plt.get_fignums(), names):
+        path = os.path.join(GRAPHS_DIR, f"{prefix}_{name}.png")
+        # bbox_inches="tight" keeps legends placed outside the plot from being cut off
+        plt.figure(num).savefig(path, dpi=150, bbox_inches="tight")
+        print("saved", path)
+
 # The Scorecard uses these strings to mean "no data"
 NA_VALUES = ["NULL", "PrivacySuppressed", "PS", "NA"]
 
@@ -350,6 +364,7 @@ def main():
                  "(grad-weighted average of program medians)")
     fig.tight_layout()
 
+    save_graphs("coop", ["earnings_10yr_after_entry", "earnings_by_major"])
     plt.show()
 
 
