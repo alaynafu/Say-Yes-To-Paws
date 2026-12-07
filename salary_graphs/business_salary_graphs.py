@@ -43,7 +43,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 # Reuse the name matching and file lists from the co-op script
 from coop_salary_graphs import (DATA_DIR, NA_VALUES, BACHELORS,
-                                load_latest, to_unitids, top_ids, FOS_FILES)
+                                load_latest, to_unitids, top_ids, FOS_FILES, save_graphs)
 from data.top50businessprograms import top_50_business_schools as BUSINESS
 
 FOS_LATEST_FILE = f"{DATA_DIR}/Most-Recent-Cohorts-Field-of-Study.csv"
@@ -367,6 +367,8 @@ def main():
     print(by_cohort.round(0).to_string(index=False))
     plot_by_cohort(by_cohort)
 
+    save_graphs("business", ["earnings_growth", "ranked_bars", "rank_vs_earnings",
+                         "debt_vs_earnings", "over_time"])
     plt.show()
 
 

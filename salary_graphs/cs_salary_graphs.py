@@ -49,6 +49,20 @@ from data.top50csprograms import top_50_cs_programs as CS
 
 # The raw College Scorecard files (4+ GB, kept out of git by .gitignore)
 DATA_DIR = os.path.join(REPO_ROOT, "College_Scorecard_Raw_Data_11022026")
+
+
+# Every graph is also saved here as a PNG each time the script runs
+GRAPHS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graphs")
+
+
+def save_graphs(prefix, names):
+    """Save every open figure as graphs/<prefix>_<name>.png, in the order the figures were made."""
+    os.makedirs(GRAPHS_DIR, exist_ok=True)
+    for num, name in zip(plt.get_fignums(), names):
+        path = os.path.join(GRAPHS_DIR, f"{prefix}_{name}.png")
+        # bbox_inches="tight" keeps legends placed outside the plot from being cut off
+        plt.figure(num).savefig(path, dpi=150, bbox_inches="tight")
+        print("saved", path)
 LATEST_FILE = f"{DATA_DIR}/Most-Recent-Cohorts-Institution.csv"
 FOS_LATEST_FILE = f"{DATA_DIR}/Most-Recent-Cohorts-Field-of-Study.csv"
 
@@ -448,6 +462,8 @@ def main():
     print(by_cohort.round(0).to_string(index=False))
     plot_by_cohort(by_cohort)
 
+    save_graphs("cs", ["earnings_growth", "ranked_bars", "rank_vs_earnings",
+                         "debt_vs_earnings", "over_time"])
     plt.show()
 
 
