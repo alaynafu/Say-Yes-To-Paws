@@ -9,9 +9,13 @@ data/top50businessprograms.py (top_50_business_schools).
 Every graph compares four groups: the top 20 business programs, the top 50
 business programs, Northeastern (business rank 20), and all colleges.
 
-All numbers come from the newest Scorecard data in raw_data_files (release
-2026-10-05). The newest earnings are for the classes that graduated in 2021-22
-and 2022-23 (FieldOfStudyData2223_2324 has no earnings filled in yet).
+All numbers come from the newest Scorecard data in College_Scorecard_Raw_Data_11022026 (release
+2026-10-05). Every earnings number in the newest data was measured in 2022-2023 (in 2024
+dollars), so each "years after graduating" figure is a DIFFERENT graduating class:
+    1 yr = classes of 2020-21 & 2021-22    4 yrs = classes of 2017-18 & 2018-19
+    5 yrs = classes of 2016-17 & 2017-18   7 yrs = classes of 2014-15 & 2015-16
+Debt is for the classes of 2022-23 & 2023-24. (Source: Scorecard data dictionary,
+FieldOfStudy_Cohort_Map sheet.) FieldOfStudyData2223_2324 has no earnings yet.
 
 1. Snapshot table: business earnings 1 / 4 / 5 / 7 years after graduating, business
    debt, and debt-to-earnings for each school, plus top 20 / top 50 / all-college averages
@@ -64,9 +68,9 @@ ALL_COLOR = "black"
 
 # In the bar chart and scatter plots each school is one dot/bar, so there the
 # colors are: top 20 = blue, the rest of the top 50 (ranks 21-50) = orange.
-REST_LABEL = "Rest of top 50 (ranks 21-50)"
+REST_LABEL = "Top 21-50"
 
-# The Most-Recent file covers the same graduating classes as the 2122_2223 file,
+# The Most-Recent file has earnings for the same classes as the 2122_2223 file,
 # with some numbers revised, so it replaces that file in the over-time graph.
 LATEST_COHORT = "2122_2223"
 
@@ -84,10 +88,19 @@ def school_color(rank):
     return GROUPS[0][2] if rank <= 20 else GROUPS[1][2]
 
 
-def cohort_label(cohort):
-    """'1819_1920' -> '2018-19 & 2019-20' (the two graduating classes in the file)."""
-    a, b = cohort.split("_")
-    return f"20{a[:2]}-{a[2:]} & 20{b[:2]}-{b[2:]}"
+def cohort_label(cohort, years_out):
+    """
+    The two graduating classes behind one earnings number, e.g.
+    ('2122_2223', 5) -> '2016-17 &\n2017-18'.
+
+    The file name is NOT the graduating class. Per the Scorecard's
+    FieldOfStudy_Cohort_Map, a file starting in year Y reports earnings
+    N years after graduating for the classes that graduated starting in Y - N
+    (pay measured in Y + 1 and Y + 2).
+    """
+    start = 2000 + int(cohort[:2]) - years_out
+    return (f"{start}-{str(start + 1)[2:]} &\n"
+            f"{start + 1}-{str(start + 2)[2:]}")
 
 
 def load_business(filename, years_out):
@@ -176,9 +189,9 @@ def group_rows(fos, table, biz_ids):
 
 
 def earnings_by_cohort(biz_ids, years_list=(1, 5)):
-    """Business earnings per Field of Study file (graduating classes), groups vs. all."""
+    """Business earnings per Field of Study file (one point per file), groups vs. all."""
     files = dict(FOS_FILES)
-    files[LATEST_COHORT] = FOS_LATEST_FILE   # newest revision of the newest classes
+    files[LATEST_COHORT] = FOS_LATEST_FILE   # newest revision of the 2122_2223 numbers
     rows = []
     for cohort, f in files.items():
         fos = load_business(f, years_list)
@@ -214,8 +227,9 @@ def plot_growth(groups, table):
     ax.set_xticks(YEARS_OUT)
     ax.set_xlabel("Years after graduating")
     ax.set_ylabel("Median earnings ($)")
-    ax.set_title("Business bachelor's: how earnings grow after graduating\n"
-                 "(grad-weighted average of program medians, most recent Scorecard data)")
+    ax.set_title("Business bachelor's: earnings 1-7 years after graduating\n"
+                 "(each point is a different graduating class, all paid in 2022-23; "
+                 "grad-weighted average of program medians)")
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v / 1000:.0f}k"))
     ax.grid(alpha=0.3)
     ax.legend()
@@ -314,7 +328,7 @@ def plot_by_cohort(by_cohort):
     axes = np.atleast_1d(axes)
     for ax, y in zip(axes, horizons):
         d = by_cohort[by_cohort["YEARS_OUT"] == y]
-        x = [cohort_label(c) for c in d["COHORT"]]
+        x = [cohort_label(c, y) for c in d["COHORT"]]
         for label, _, color in GROUPS:
             ax.plot(x, d[label], marker="o", color=color, linewidth=2, label=label)
         ax.plot(x, d["Northeastern"], marker="o", color=NEU_COLOR,
