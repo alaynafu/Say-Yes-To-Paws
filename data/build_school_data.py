@@ -5,7 +5,7 @@ ranking lists into ONE file.
 INPUT
     - The hand-typed ranking lists in this folder: top50programs.py,
       top50csprograms.py, top50businessprograms.py, top5coopschools.py
-    - The raw Scorecard download in College_Scorecard_Raw_Data/ (the MERGED*_PP.csv files)
+    - The raw Scorecard download in College_Scorecard_Raw_Data_11022026/ at the repo root (the MERGED*_PP.csv files, gitignored)
 
 OUTPUT
     data/scorecard_schools.csv  (~38 MB)
@@ -48,7 +48,7 @@ RANKINGS = [top_50_schools, top_50_cs_programs, top_50_business_schools,
             top_coop_schools]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAW_DIR = os.path.join(HERE, "..", "College_Scorecard_Raw_Data")
+RAW_DIR = os.path.join(HERE, "..", "College_Scorecard_Raw_Data_11022026")
 OUTPUT = os.path.join(HERE, "scorecard_schools.csv")
 NEU_OPEID6 = "002199"
 
