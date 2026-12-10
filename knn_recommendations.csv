@@ -1,0 +1,5 @@
+student,school,major,family_income,net_price_per_year,earnings_5yr,payback_years,neighbors_saying_yes,recommendation,SAT,SAT_note
+stud1,Northeastern University,CS,250000,47696.0,167960.0,1.14,100%,YES,1450,within the school's middle 50% (1440-1540)
+stud2,Northeastern University,BUSINESS,250000,47696.0,111676.0,1.71,43%,NO,1450,within the school's middle 50% (1440-1540)
+stud3,Boston University,BUSINESS,60000,11778.0,102741.0,0.46,100%,YES,1380,below the school's middle 50% (1420-1530): hard to get in
+stud4,Georgia Institute of Technology-Main Campus,ENGINEERING,120000,17396.0,110533.0,0.63,100%,YES,1520,within the school's middle 50% (1370-1540)
