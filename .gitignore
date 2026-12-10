@@ -1,0 +1,17 @@
+# Raw College Scorecard download: 4+ GB, too large for GitHub (100 MB file limit).
+# Keep it locally in this folder. Download from collegescorecard.ed.gov/data
+College_Scorecard_Raw_Data/
+#   MERGED1996_97_PP.csv ... MERGED2025_26_PP.csv            (one file per school year)
+#   FieldOfStudyData1415_1516_PP.csv ... FieldOfStudyData2223_2324_PP.csv
+#   Most-Recent-Cohorts-Institution.csv
+#   Most-Recent-Cohorts-Field-of-Study.csv
+#   Crosswalks/  (CW2000.xlsx ... )
+#   data.yaml    (data dictionary)
+MERGED*_PP.csv
+FieldOfStudyData*_PP.csv
+Most-Recent-Cohorts-*.csv
+*.zip
+
+# Python / editor clutter
+__pycache__/
+.DS_Store
